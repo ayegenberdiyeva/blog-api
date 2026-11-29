@@ -1,11 +1,11 @@
 """Admin forms compatible with AbstractBaseUser and email login."""
 
-from django.contrib.auth.forms import BaseUserCreationForm, UserChangeForm
+from unfold.forms import UserChangeForm, UserCreationForm
 
 from apps.auths.models import User
 
 
-class AdminUserCreationForm(BaseUserCreationForm):
+class AdminUserCreationForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name")

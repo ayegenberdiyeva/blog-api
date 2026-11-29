@@ -1,0 +1,11 @@
+{% extends 'admin/base_site.html' %}
+{% load unfold %}
+{% block content %}
+{% component "unfold/components/card.html" with title=title %}
+<p class="mb-6">Confirm this change to publication status.</p>
+<form method="post">{% csrf_token %}
+    <button type="submit" class="bg-primary-600 text-white rounded-default px-4 py-2">Confirm</button>
+    <a class="ml-4" href="{% url 'admin:blog_post_changelist' %}">Cancel</a>
+</form>
+{% endcomponent %}
+{% endblock %}
