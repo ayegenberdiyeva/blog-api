@@ -102,3 +102,53 @@ rows. Set `BLOG_SQL_DEBUG=True` locally to log SQL while inspecting the admin.
 ## ERD from Homework 1
 
 ![ERD](docs/erd.svg)
+
+## Homework 3 — ORM queries
+
+The seed now spreads post creation dates over the last 365 days. Approximately
+30% are edited 1–30 days later (capped at the current time); all others have
+identical creation/update times. Comments fall between their post's creation
+and the current time. Dates are assigned with bulk updates after bulk inserts.
+Existing data is not automatically redated; use a fresh database or reseed when
+appropriate. `seed --clear` deletes existing content and non-superusers.
+
+```bash
+python manage.py queries
+python manage.py queries --number 31
+python manage.py queries --number 6 --sql
+```
+
+The default command runs all read examples and **skips 40–44**, which modify data.
+An explicit `--number` can run any example, including those five:
+
+```bash
+python manage.py queries --number 41
+```
+
+Query 41 publishes drafts older than 30 days. Other modifying examples create a
+tag, tag category posts, merge Django into Python, or delete inactive users'
+comments. They affect the current database; reseed demo data if needed.
+
+Example (counts depend on your seeded data):
+
+```text
+#31 categories_with_post_count — 1 SQL query
+  Python {'post_count': 16}
+  Databases {'post_count': 13}
+  Web {'post_count': 13}
+  Career {'post_count': 12}
+  Django {'post_count': 11}
+  (8 rows)
+```
+
+All 50 functions live in `apps/blog/queries.py`, mapped by `QUERIES`. Parameters
+for command examples are in `SAMPLE_ARGUMENTS`; real slugs, author emails and
+dates are selected from existing data before measuring each numbered function.
+`--sql` prints the statements actually executed. QuerySets are evaluated inside
+`CaptureQueriesContext`, so the reported count includes their SQL. Results show
+up to five rows, annotation values, and the total row count.
+
+Read examples 1–39 and 48–50 use one SQL query. Feed example 45 uses one joined
+query; examples 46–47 use at most two with prefetching. No raw SQL is used.
+Tests verify result semantics, SQL budgets, repeat-safe writes, date ordering,
+empty databases, pagination/feed limits and the command's mutation opt-in.
