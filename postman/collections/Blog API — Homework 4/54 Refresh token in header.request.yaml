@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/auths/v1/token/refresh"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refresh": "{{refresh_token}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Access header; empty body",()=>{pm.expect(pm.response.headers.get("X-Access-Token")).to.be.a("string");pm.expect(pm.response.json()).eql({});});pm.collectionVariables.set("owner_token",pm.response.headers.get("X-Access-Token"));
+    language: text/javascript
+order: 54000

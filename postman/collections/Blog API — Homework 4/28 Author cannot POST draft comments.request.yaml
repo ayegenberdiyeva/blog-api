@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{draft_id}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "No"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("HTTP 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 28000

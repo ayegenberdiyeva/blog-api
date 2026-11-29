@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts?category=missing-{{run_id}}"
+method: GET
+queryParams:
+  category: missing-{{run_id}}
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Empty page",()=>{pm.expect(pm.response.json().count).eql(0);pm.expect(pm.response.json().results).eql([]);});
+    language: text/javascript
+order: 19000

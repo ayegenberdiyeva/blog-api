@@ -1,0 +1,26 @@
+$kind: collection
+description: Run the entire collection in order. First run python manage.py prepare_postman, start Redis, Django at port 8000 and a Celery worker. Uses only fake local test credentials. Creates unique demo accounts and removes only its own posts at the end. Tokens exist only during a run; this export contains none.
+variables:
+  base_url: http://127.0.0.1:8000
+  invalid_token: not-a-valid-token
+  owner_email: ""
+  other_email: ""
+  owner_upper: ""
+  run_id: ""
+  owner_token: ""
+  other_token: ""
+  staff_token: ""
+  refresh_token: ""
+  owner_id: ""
+  post_id: ""
+  draft_id: ""
+  duplicate_id: ""
+  staff_delete_id: ""
+  comment_id: ""
+  category_id: ""
+  tag_id: ""
+  original_slug: ""
+scripts:
+  - type: http:afterResponse
+    code: pm.test("No server error", () => pm.expect(pm.response.code).below(500));
+    language: text/javascript

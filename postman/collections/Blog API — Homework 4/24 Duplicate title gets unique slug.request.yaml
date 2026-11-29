@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman {{run_id}} unique title",
+      "body": "Postman demo body",
+      "category": "{{category_id}}",
+      "tags": [
+        "{{tag_id}}"
+      ],
+      "status": "draft",
+      "author": 1,
+      "slug": "client-must-not-choose"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      const p=pm.response.json();pm.collectionVariables.set("duplicate_id",p.id);pm.test("Suffix -2",()=>pm.expect(p.slug).eql(pm.collectionVariables.get("original_slug")+"-2"));
+    language: text/javascript
+order: 24000

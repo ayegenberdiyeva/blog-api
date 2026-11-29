@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      const b=pm.response.json();pm.test("Page of 10 with nested data",()=>{pm.expect(b).has.all.keys("count","next","previous","results");pm.expect(b.results.length).eql(10);pm.expect(b.next).to.be.a("string");b.results.forEach(p=>{pm.expect(p.author).has.all.keys("id","first_name","last_name");pm.expect(p.tags).to.be.an("array");pm.expect(p.comments_count).to.be.a("number");if(p.category)pm.expect(p.category).has.all.keys("id","name","slug");});});
+    language: text/javascript
+order: 16000

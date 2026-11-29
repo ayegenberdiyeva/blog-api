@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/tags"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      const rows=pm.response.json();pm.test("Sorted taxonomy objects",()=>{pm.expect(rows).to.be.an("array");pm.expect(rows.map(r=>r.name)).eql(rows.map(r=>r.name).slice().sort());rows.forEach(r=>pm.expect(r).to.have.all.keys("id","name","slug"));});
+      const fixture=rows.find(r=>r.slug==="postman-checks");pm.test("Demo fixture present",()=>pm.expect(fixture).to.exist);if(fixture)pm.collectionVariables.set("tag_id",fixture.id);
+    language: text/javascript
+order: 12000

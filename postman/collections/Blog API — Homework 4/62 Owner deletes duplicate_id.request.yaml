@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{duplicate_id}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("HTTP 204", () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 62000

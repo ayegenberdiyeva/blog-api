@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "No"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test("HTTP 401", () => pm.response.to.have.status(401));
+    language: text/javascript
+order: 49000

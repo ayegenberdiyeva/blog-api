@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Updated title {{run_id}}",
+      "slug": "ignored"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Stable slug",()=>pm.expect(pm.response.json().slug).eql(pm.collectionVariables.get("original_slug")));
+    language: text/javascript
+order: 29000

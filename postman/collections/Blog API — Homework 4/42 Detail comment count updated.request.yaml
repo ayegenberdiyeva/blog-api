@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Two comments",()=>pm.expect(pm.response.json().comments_count).eql(2));
+    language: text/javascript
+order: 42000

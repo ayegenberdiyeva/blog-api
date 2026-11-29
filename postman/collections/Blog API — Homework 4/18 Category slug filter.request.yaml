@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts?category=postman-checks"
+method: GET
+queryParams:
+  category: postman-checks
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Only matching category",()=>{const b=pm.response.json();pm.expect(b.count).at.least(12);b.results.forEach(p=>pm.expect(p.category.slug).eql("postman-checks"));});
+    language: text/javascript
+order: 18000

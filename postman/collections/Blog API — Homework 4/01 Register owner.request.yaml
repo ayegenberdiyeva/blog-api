@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{base_url}}/api/auths/v1/users/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{owner_email}}",
+      "first_name": "Postman",
+      "last_name": "Tester",
+      "password": "Demo!Blog2026-Seed"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const id = Date.now().toString() + Math.floor(Math.random()*100000);
+      pm.collectionVariables.set("owner_email", "postman-owner-"+id+"@example.com");
+      pm.collectionVariables.set("other_email", "postman-other-"+id+"@example.com");
+      pm.collectionVariables.set("owner_upper", pm.collectionVariables.get("owner_email").toUpperCase());
+      pm.collectionVariables.set("run_id", id);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      const b=pm.response.json();
+      pm.test("Profile only; lowercase email",()=>{pm.expect(Object.keys(b).sort()).eql(["email","first_name","id","last_name"]);pm.expect(b.email).eql(pm.collectionVariables.get("owner_email"));});
+      pm.collectionVariables.set("owner_id",b.id);
+    language: text/javascript
+order: 1000

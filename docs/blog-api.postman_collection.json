@@ -1,0 +1,2232 @@
+{
+  "info": {
+    "name": "Blog API \u2014 Homework 4",
+    "description": "Run the entire collection in order. First run python manage.py prepare_postman, start Redis, Django at port 8000 and a Celery worker. Uses only fake local test credentials. Creates unique demo accounts and removes only its own posts at the end. Tokens exist only during a run; this export contains none.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "invalid_token",
+      "value": "not-a-valid-token",
+      "type": "string"
+    },
+    {
+      "key": "owner_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "owner_upper",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "owner_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staff_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "owner_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "post_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "draft_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "duplicate_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staff_delete_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "comment_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "category_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tag_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "original_slug",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"No server error\", () => pm.expect(pm.response.code).below(500));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{owner_email}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Tester\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = Date.now().toString() + Math.floor(Math.random()*100000);",
+              "pm.collectionVariables.set(\"owner_email\", \"postman-owner-\"+id+\"@example.com\");",
+              "pm.collectionVariables.set(\"other_email\", \"postman-other-\"+id+\"@example.com\");",
+              "pm.collectionVariables.set(\"owner_upper\", pm.collectionVariables.get(\"owner_email\").toUpperCase());",
+              "pm.collectionVariables.set(\"run_id\", id);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test(\"Profile only; lowercase email\",()=>{pm.expect(Object.keys(b).sort()).eql([\"email\",\"first_name\",\"id\",\"last_name\"]);pm.expect(b.email).eql(pm.collectionVariables.get(\"owner_email\"));});",
+              "pm.collectionVariables.set(\"owner_id\",b.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Duplicate email ignores case",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{owner_upper}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Tester\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Email validation\",()=>pm.expect(pm.response.json()).has.property(\"email\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Weak password rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"weak-{{run_id}}@example.com\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Tester\",\n  \"password\": \"12345678\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Password validation\",()=>pm.expect(pm.response.json()).has.property(\"password\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Register second user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{other_email}}\",\n  \"first_name\": \"Postman\",\n  \"last_name\": \"Tester\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Login owner with uppercase email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{owner_upper}}\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tokens in headers only\",()=>{pm.expect(pm.response.headers.get(\"X-Access-Token\")).to.be.a(\"string\");pm.expect(pm.response.headers.get(\"X-Refresh-Token\")).to.be.a(\"string\");pm.expect(pm.response.json()).not.has.property(\"access\");pm.expect(pm.response.json()).not.has.property(\"password\");});",
+              "pm.collectionVariables.set(\"owner_token\",pm.response.headers.get(\"X-Access-Token\"));",
+              "pm.collectionVariables.set(\"refresh_token\",pm.response.headers.get(\"X-Refresh-Token\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Profile requires a token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Get profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/auths/v1/users/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Current user\",()=>pm.expect(pm.response.json().email).eql(pm.collectionVariables.get(\"owner_email\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Update names; ignore email and staff",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/auths/v1/users/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Updated\",\n  \"last_name\": \"Owner\",\n  \"email\": \"ignored@example.com\",\n  \"is_staff\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Only names change\",()=>{const b=pm.response.json();pm.expect(b.first_name).eql(\"Updated\");pm.expect(b.last_name).eql(\"Owner\");pm.expect(b.email).eql(pm.collectionVariables.get(\"owner_email\"));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Profile rejects blank names",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/auths/v1/users/me",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \" \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 List categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const rows=pm.response.json();pm.test(\"Sorted taxonomy objects\",()=>{pm.expect(rows).to.be.an(\"array\");pm.expect(rows.map(r=>r.name)).eql(rows.map(r=>r.name).slice().sort());rows.forEach(r=>pm.expect(r).to.have.all.keys(\"id\",\"name\",\"slug\"));});",
+              "const fixture=rows.find(r=>r.slug===\"postman-checks\");pm.test(\"Demo fixture present\",()=>pm.expect(fixture).to.exist);if(fixture)pm.collectionVariables.set(\"category_id\",fixture.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Repeat categories list from cache",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array response\",()=>pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 List tags",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/tags"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const rows=pm.response.json();pm.test(\"Sorted taxonomy objects\",()=>{pm.expect(rows).to.be.an(\"array\");pm.expect(rows.map(r=>r.name)).eql(rows.map(r=>r.name).slice().sort());rows.forEach(r=>pm.expect(r).to.have.all.keys(\"id\",\"name\",\"slug\"));});",
+              "const fixture=rows.find(r=>r.slug===\"postman-checks\");pm.test(\"Demo fixture present\",()=>pm.expect(fixture).to.exist);if(fixture)pm.collectionVariables.set(\"tag_id\",fixture.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Repeat tags list from cache",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/tags"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array response\",()=>pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Categories are list only",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/categories/{{category_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Taxonomy writes unavailable",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/categories",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"No\",\n  \"slug\": \"no\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Published list nested and paginated",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const b=pm.response.json();pm.test(\"Page of 10 with nested data\",()=>{pm.expect(b).has.all.keys(\"count\",\"next\",\"previous\",\"results\");pm.expect(b.results.length).eql(10);pm.expect(b.next).to.be.a(\"string\");b.results.forEach(p=>{pm.expect(p.author).has.all.keys(\"id\",\"first_name\",\"last_name\");pm.expect(p.tags).to.be.an(\"array\");pm.expect(p.comments_count).to.be.a(\"number\");if(p.category)pm.expect(p.category).has.all.keys(\"id\",\"name\",\"slug\");});});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Second page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts?page=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Second page\",()=>{const b=pm.response.json();pm.expect(b.previous).to.be.a(\"string\");pm.expect(b.results.length).above(0);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Category slug filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts?category=postman-checks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Only matching category\",()=>{const b=pm.response.json();pm.expect(b.count).at.least(12);b.results.forEach(p=>pm.expect(p.category.slug).eql(\"postman-checks\"));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Missing category gives empty page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts?category=missing-{{run_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Empty page\",()=>{pm.expect(pm.response.json().count).eql(0);pm.expect(pm.response.json().results).eql([]);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Malformed post ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Oversized post ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/99999999999999999999999999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Unknown post ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/9223372036854775807"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Create own draft; ignore spoofed author and slug",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman {{run_id}} unique title\",\n  \"body\": \"Postman demo body\",\n  \"category\": \"{{category_id}}\",\n  \"tags\": [\n    \"{{tag_id}}\"\n  ],\n  \"status\": \"draft\",\n  \"author\": 1,\n  \"slug\": \"client-must-not-choose\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const p=pm.response.json();pm.collectionVariables.set(\"draft_id\",p.id);pm.collectionVariables.set(\"original_slug\",p.slug);pm.test(\"Nested detail and forced author\",()=>{pm.expect(p.author.id).eql(Number(pm.collectionVariables.get(\"owner_id\")));pm.expect(p.slug).not.eql(\"client-must-not-choose\");pm.expect(p.category.slug).eql(\"postman-checks\");pm.expect(p.tags[0].slug).eql(\"postman-checks\");pm.expect(p.body).eql(\"Postman demo body\");pm.expect(p).has.property(\"updated_at\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Duplicate title gets unique slug",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman {{run_id}} unique title\",\n  \"body\": \"Postman demo body\",\n  \"category\": \"{{category_id}}\",\n  \"tags\": [\n    \"{{tag_id}}\"\n  ],\n  \"status\": \"draft\",\n  \"author\": 1,\n  \"slug\": \"client-must-not-choose\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const p=pm.response.json();pm.collectionVariables.set(\"duplicate_id\",p.id);pm.test(\"Suffix -2\",()=>pm.expect(p.slug).eql(pm.collectionVariables.get(\"original_slug\")+\"-2\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Author reads draft",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Anonymous cannot see draft",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Author cannot GET draft comments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Author cannot POST draft comments",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Update draft title keeps slug",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated title {{run_id}}\",\n  \"slug\": \"ignored\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Stable slug\",()=>pm.expect(pm.response.json().slug).eql(pm.collectionVariables.get(\"original_slug\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Create Public post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Public {{run_id}}\",\n  \"body\": \"Public body\",\n  \"category\": null,\n  \"tags\": [],\n  \"status\": \"published\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"post_id\",pm.response.json().id);pm.test(\"Uncategorized\",()=>pm.expect(pm.response.json().category).eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Create Staff delete post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Staff delete {{run_id}}\",\n  \"body\": \"Public body\",\n  \"category\": null,\n  \"tags\": [],\n  \"status\": \"published\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"staff_delete_id\",pm.response.json().id);pm.test(\"Uncategorized\",()=>pm.expect(pm.response.json().category).eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Anonymous reads published detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Detail body\",()=>pm.expect(pm.response.json().body).eql(\"Public body\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Login second user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{other_email}}\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tokens in headers only\",()=>{pm.expect(pm.response.headers.get(\"X-Access-Token\")).to.be.a(\"string\");pm.expect(pm.response.headers.get(\"X-Refresh-Token\")).to.be.a(\"string\");pm.expect(pm.response.json()).not.has.property(\"access\");pm.expect(pm.response.json()).not.has.property(\"password\");});",
+              "pm.collectionVariables.set(\"other_token\",pm.response.headers.get(\"X-Access-Token\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Other user GET draft is hidden",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Other user PATCH draft is hidden",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Other user DELETE draft is hidden",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Other user cannot PATCH published post",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Other user cannot DELETE published post",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Comment by another user queues email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Great post from another user.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"comment_id\",pm.response.json().id);pm.test(\"Nested comment\",()=>pm.expect(pm.response.json()).has.all.keys(\"id\",\"author\",\"body\",\"created_at\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 Own comment skips email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Thanks from the post author.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Comments oldest first",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Two comments in order\",()=>{const a=pm.response.json();pm.expect(a.length).eql(2);pm.expect(a[0].id).eql(Number(pm.collectionVariables.get(\"comment_id\")));pm.expect(Date.parse(a[0].created_at)).at.most(Date.parse(a[1].created_at));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 Detail comment count updated",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Two comments\",()=>pm.expect(pm.response.json().comments_count).eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 Reject empty title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"body\": \"Body\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 Reject missing category",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Valid title\",\n  \"body\": \"Body\",\n  \"category\": 9223372036854775807\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 Reject missing tag",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Valid title\",\n  \"body\": \"Body\",\n  \"tags\": [\n    9223372036854775807\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "46 Reject invalid status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Valid title\",\n  \"body\": \"Body\",\n  \"status\": \"bad\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "47 Reject blank comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{other_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \" \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "48 Anonymous cannot create post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"No\",\n  \"body\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "49 Anonymous cannot comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "50 Bad bearer token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{invalid_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/auths/v1/users/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "51 Inactive user generic rejection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman-inactive@example.com\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Generic login failure\",()=>pm.expect(pm.response.json().non_field_errors).eql([\"Invalid email or password.\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "52 Wrong password generic rejection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{owner_email}}\",\n  \"password\": \"wrong\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Generic failure\",()=>pm.expect(pm.response.json().non_field_errors).eql([\"Invalid email or password.\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "53 Unknown email generic rejection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"missing-{{run_id}}@example.com\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Generic failure\",()=>pm.expect(pm.response.json().non_field_errors).eql([\"Invalid email or password.\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "54 Refresh token in header",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/token/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Access header; empty body\",()=>{pm.expect(pm.response.headers.get(\"X-Access-Token\")).to.be.a(\"string\");pm.expect(pm.response.json()).eql({});});pm.collectionVariables.set(\"owner_token\",pm.response.headers.get(\"X-Access-Token\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "55 Invalid refresh token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/token/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh\": \"invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "56 Login staff fixture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auths/v1/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"postman-staff@example.com\",\n  \"password\": \"Demo!Blog2026-Seed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tokens in headers only\",()=>{pm.expect(pm.response.headers.get(\"X-Access-Token\")).to.be.a(\"string\");pm.expect(pm.response.headers.get(\"X-Refresh-Token\")).to.be.a(\"string\");pm.expect(pm.response.json()).not.has.property(\"access\");pm.expect(pm.response.json()).not.has.property(\"password\");});",
+              "pm.collectionVariables.set(\"staff_token\",pm.response.headers.get(\"X-Access-Token\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "57 Staff cannot read another draft",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{staff_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "58 Staff cannot edit another published post",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{staff_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"No\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "59 Staff deletes another published post",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{staff_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{staff_delete_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "60 Owner deletes post_id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "61 Owner deletes draft_id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{draft_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "62 Owner deletes duplicate_id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{owner_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{duplicate_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "63 Deleted post is gone",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

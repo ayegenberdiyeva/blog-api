@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/auths/v1/users/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{owner_upper}}",
+      "password": "Demo!Blog2026-Seed"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Tokens in headers only",()=>{pm.expect(pm.response.headers.get("X-Access-Token")).to.be.a("string");pm.expect(pm.response.headers.get("X-Refresh-Token")).to.be.a("string");pm.expect(pm.response.json()).not.has.property("access");pm.expect(pm.response.json()).not.has.property("password");});
+      pm.collectionVariables.set("owner_token",pm.response.headers.get("X-Access-Token"));
+      pm.collectionVariables.set("refresh_token",pm.response.headers.get("X-Refresh-Token"));
+    language: text/javascript
+order: 5000
