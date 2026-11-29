@@ -11,6 +11,9 @@ ALLOWED_HOSTS = conf.BLOG_ALLOWED_HOSTS
 CSRF_TRUSTED_ORIGINS = conf.BLOG_CSRF_TRUSTED_ORIGINS
 
 INSTALLED_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -37,7 +40,7 @@ AUTH_USER_MODEL = "auths.User"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -93,3 +96,5 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+
+from settings.unfold import UNFOLD  # noqa: E402, F401

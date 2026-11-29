@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}
+{% load unfold %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-6">
+    <div><h1 class="text-2xl font-semibold">Your editorial overview</h1><p class="text-base-500 mt-2">A live look at your stories and community.</p></div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {% for card in cards %}
+            {% component "unfold/components/card.html" with title=card.title %}
+                <span class="text-3xl font-semibold">{{ card.value }}</span>
+            {% endcomponent %}
+        {% endfor %}
+    </div>
+    {% component "unfold/components/card.html" with title="Posts by category" %}
+        {% component "unfold/components/chart/bar.html" with data=category_chart height=280 %}{% endcomponent %}
+    {% endcomponent %}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% component "unfold/components/card.html" with title="Top 5 authors" %}
+            {% component "unfold/components/table.html" with table=authors_table card_included=1 striped=1 %}{% endcomponent %}
+        {% endcomponent %}
+        {% component "unfold/components/card.html" with title="Publication balance" %}
+            <div class="flex flex-col gap-6">
+                {% for item in publication_progress %}
+                    {% component "unfold/components/progress.html" with title=item.title description=item.description value=item.value %}{% endcomponent %}
+                {% endfor %}
+            </div>
+        {% endcomponent %}
+    </div>
+</div>
+{% endblock %}
