@@ -1,6 +1,7 @@
 """Generate repeatable, relational demo data without per-row inserts."""
 
 import random
+from datetime import timedelta
 from time import perf_counter
 from typing import Any
 
@@ -9,10 +10,16 @@ from faker import Faker
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.auths.models import User
 from apps.blog.models import Category, Comment, Post, Tag
+
+HISTORY_DAYS = 365
+EDITED_SHARE = 0.30
+MIN_EDIT_DAYS = 1
+MAX_EDIT_DAYS = 30
 
 DEFAULT_USERS = 20
 DEFAULT_POSTS = 100
@@ -157,26 +164,45 @@ class Command(BaseCommand):
                     else random.choice(categories),
                 )
             )
+        published = list(Post.objects.filter(status=Post.Status.PUBLISHED))
         Post.objects.bulk_create(posts)
+        now = timezone.now()
+        for post in posts:
+            post.created_at = now - timedelta(
+                seconds=random.uniform(0, timedelta(days=HISTORY_DAYS).total_seconds())
+            )
+            post.updated_at = post.created_at
+            if random.random() < EDITED_SHARE:
+                post.updated_at = min(
+                    now,
+                    post.created_at
+                    + timedelta(days=random.randint(MIN_EDIT_DAYS, MAX_EDIT_DAYS)),
+                )
+        Post.objects.bulk_update(posts, ("created_at", "updated_at"))
+        published.extend(post for post in posts if post.status == Post.Status.PUBLISHED)
         for post in posts:
             post.tags.set(
                 random.sample(tags, random.randint(0, min(MAX_TAGS, len(tags))))
             )
-        published = list(Post.objects.filter(status=Post.Status.PUBLISHED))
         if options["comments"] and not published:
             raise CommandError("Comments require at least one published post.")
-        Comment.objects.bulk_create(
-            [
-                Comment(
-                    post=random.choice(published),
-                    author=random.choice(authors),
-                    body=" ".join(
-                        fake.sentences(nb=random.randint(MIN_SENTENCES, MAX_SENTENCES))
-                    ),
-                )
-                for _ in range(options["comments"])
-            ]
-        )
+        comments = [
+            Comment(
+                post=random.choice(published),
+                author=random.choice(authors),
+                body=" ".join(
+                    fake.sentences(nb=random.randint(MIN_SENTENCES, MAX_SENTENCES))
+                ),
+            )
+            for _ in range(options["comments"])
+        ]
+        Comment.objects.bulk_create(comments)
+        for comment in comments:
+            elapsed = (now - comment.post.created_at).total_seconds()
+            comment.created_at = comment.post.created_at + timedelta(
+                seconds=random.uniform(0, elapsed)
+            )
+        Comment.objects.bulk_update(comments, ("created_at",))
         counts.update(Posts=len(posts), Comments=options["comments"])
         for label, count in counts.items():
             self.stdout.write(f"{label + ':':<12} {count:>5} created")
