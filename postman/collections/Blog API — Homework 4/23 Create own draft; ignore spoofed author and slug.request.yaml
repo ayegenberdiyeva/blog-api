@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman {{run_id}} unique title",
+      "body": "Postman demo body",
+      "category": "{{category_id}}",
+      "tags": [
+        "{{tag_id}}"
+      ],
+      "status": "draft",
+      "author": 1,
+      "slug": "client-must-not-choose"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      const p=pm.response.json();pm.collectionVariables.set("draft_id",p.id);pm.collectionVariables.set("original_slug",p.slug);pm.test("Nested detail and forced author",()=>{pm.expect(p.author.id).eql(Number(pm.collectionVariables.get("owner_id")));pm.expect(p.slug).not.eql("client-must-not-choose");pm.expect(p.category.slug).eql("postman-checks");pm.expect(p.tags[0].slug).eql("postman-checks");pm.expect(p.body).eql("Postman demo body");pm.expect(p).has.property("updated_at");});
+    language: text/javascript
+order: 23000

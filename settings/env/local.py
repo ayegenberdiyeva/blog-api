@@ -20,3 +20,5 @@ if config("BLOG_SQL_DEBUG", default=False, cast=bool):
         "handlers": {"console": {"class": "logging.StreamHandler"}},
         "loggers": {"django.db.backends": {"handlers": ["console"], "level": "DEBUG"}},
     }
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

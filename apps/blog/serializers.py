@@ -2,10 +2,11 @@ from typing import Any
 
 from rest_framework import serializers
 
-from django.contrib.auth.models import AnonymousUser
+from django.utils.text import slugify
 
+from apps.auths.serializers import PublicUserSerializer
+from apps.blog.constants import SLUG_FIRST_SUFFIX, SLUG_MAX_LENGTH
 from apps.blog.models import Category, Comment, Post, Tag
-from apps.blog.selectors import visible_posts
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -20,39 +21,66 @@ class TagSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "slug")
 
 
-class PostSerializer(serializers.ModelSerializer):
+class PostListSerializer(serializers.ModelSerializer):
+    author = PublicUserSerializer(read_only=True)
+    category = CategorySerializer(read_only=True)
+    tags = TagSerializer(many=True, read_only=True)
+    comments_count = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Post
         fields = (
             "id",
-            "author",
             "title",
             "slug",
-            "body",
+            "author",
             "category",
             "tags",
-            "status",
+            "comments_count",
             "created_at",
+        )
+
+
+class PostDetailSerializer(PostListSerializer):
+    class Meta(PostListSerializer.Meta):
+        fields = PostListSerializer.Meta.fields + (
+            "body",
             "updated_at",
         )
-        read_only_fields = ("id", "author", "created_at", "updated_at")
+
+
+class PostWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Post
+        fields = ("title", "body", "category", "tags", "status")
+
+    def create(self, validated_data: dict[str, Any]) -> Post:
+        base = slugify(validated_data["title"]) or "post"
+        base = base[:SLUG_MAX_LENGTH]
+
+        used_slugs = set(Post.objects.values_list("slug", flat=True))
+        slug = base
+        suffix = SLUG_FIRST_SUFFIX
+
+        while slug in used_slugs:
+            ending = f"-{suffix}"
+            slug = f"{base[: SLUG_MAX_LENGTH - len(ending)]}{ending}"
+            suffix += 1
+
+        validated_data["slug"] = slug
+        return super().create(validated_data)
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    author = PublicUserSerializer(read_only=True)
+
     class Meta:
         model = Comment
-        fields = ("id", "post", "author", "body", "created_at")
+        fields = ("id", "author", "body", "created_at")
         read_only_fields = ("id", "author", "created_at")
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        request = self.context.get("request")
-        user = request.user if request else AnonymousUser()
-        self.fields["post"].queryset = visible_posts(user)
 
-    def validate_post(self, value: Post) -> Post:
-        if self.instance and value.pk != self.instance.post_id:
-            raise serializers.ValidationError(
-                "A comment cannot be moved to another post."
-            )
-        return value
+class CommentWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ("body",)

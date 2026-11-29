@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Two comments in order",()=>{const a=pm.response.json();pm.expect(a.length).eql(2);pm.expect(a[0].id).eql(Number(pm.collectionVariables.get("comment_id")));pm.expect(Date.parse(a[0].created_at)).at.most(Date.parse(a[1].created_at));});
+    language: text/javascript
+order: 41000

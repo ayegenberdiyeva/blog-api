@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/auths/v1/users/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Current user",()=>pm.expect(pm.response.json().email).eql(pm.collectionVariables.get("owner_email")));
+    language: text/javascript
+order: 7000

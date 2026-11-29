@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Staff delete {{run_id}}",
+      "body": "Public body",
+      "category": null,
+      "tags": [],
+      "status": "published"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{owner_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("staff_delete_id",pm.response.json().id);pm.test("Uncategorized",()=>pm.expect(pm.response.json().category).eql(null));
+    language: text/javascript
+order: 31000

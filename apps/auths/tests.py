@@ -97,7 +97,7 @@ class AuthenticationAPITests(APITestCase):
 
     def test_registration_hashes_password_and_cannot_grant_staff(self) -> None:
         response = self.client.post(
-            reverse("auths:register"),
+            reverse("auths:user-register"),
             {
                 **self.payload,
                 "is_staff": True,
@@ -111,9 +111,9 @@ class AuthenticationAPITests(APITestCase):
         self.assertFalse(user.is_staff or user.is_superuser)
 
     def test_duplicate_and_weak_password_registration(self) -> None:
-        self.client.post(reverse("auths:register"), self.payload)
+        self.client.post(reverse("auths:user-register"), self.payload)
         response = self.client.post(
-            reverse("auths:register"),
+            reverse("auths:user-register"),
             {
                 **self.payload,
                 "email": "NEW@example.com",
@@ -121,7 +121,7 @@ class AuthenticationAPITests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         response = self.client.post(
-            reverse("auths:register"),
+            reverse("auths:user-register"),
             {
                 **self.payload,
                 "email": "weak@example.com",
@@ -132,9 +132,9 @@ class AuthenticationAPITests(APITestCase):
         self.assertIn("password", response.data)
 
     def test_email_login_refresh_and_authenticated_request(self) -> None:
-        self.client.post(reverse("auths:register"), self.payload)
+        self.client.post(reverse("auths:user-register"), self.payload)
         response = self.client.post(
-            reverse("auths:token"),
+            reverse("auths:user-login"),
             {
                 "email": "NEW@example.com",
                 "password": TEST_PASSWORD,
@@ -144,11 +144,13 @@ class AuthenticationAPITests(APITestCase):
         refresh = self.client.post(
             reverse("auths:token-refresh"),
             {
-                "refresh": response.data["refresh"],
+                "refresh": response["X-Refresh-Token"],
             },
         )
         self.assertEqual(refresh.status_code, status.HTTP_200_OK)
-        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {refresh.data['access']}")
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh['X-Access-Token']}"
+        )
         response = self.client.post(
             reverse("post-list"),
             {
@@ -162,23 +164,23 @@ class AuthenticationAPITests(APITestCase):
     def test_bad_password_inactive_user_and_invalid_refresh_rejected(self) -> None:
         user = User.objects.create_user(**self.payload)
         response = self.client.post(
-            reverse("auths:token"),
+            reverse("auths:user-login"),
             {
                 "email": user.email,
                 "password": "incorrect",
             },
         )
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         user.is_active = False
         user.save()
         response = self.client.post(
-            reverse("auths:token"),
+            reverse("auths:user-login"),
             {
                 "email": user.email,
                 "password": TEST_PASSWORD,
             },
         )
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         response = self.client.post(
             reverse("auths:token-refresh"), {"refresh": "invalid"}
         )

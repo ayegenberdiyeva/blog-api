@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{post_id}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{other_token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("HTTP 403", () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 38000

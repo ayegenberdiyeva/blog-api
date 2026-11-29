@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts/{{post_id}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "Great post from another user."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{other_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("comment_id",pm.response.json().id);pm.test("Nested comment",()=>pm.expect(pm.response.json()).has.all.keys("id","author","body","created_at"));
+    language: text/javascript
+order: 39000

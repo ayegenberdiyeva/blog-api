@@ -2,18 +2,31 @@ from typing import Any
 
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 
-from apps.auths.constants import EMAIL_MAX_LENGTH
+from apps.auths.constants import EMAIL_MAX_LENGTH, INVALID_LOGIN_MESSAGE
 from apps.auths.models import User
 
 
 class NormalizedEmailField(serializers.EmailField):
     def to_internal_value(self, data: Any) -> str:
         return User.objects.normalize_email(super().to_internal_value(data))
+
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "first_name", "last_name")
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "email", "first_name", "last_name")
+        read_only_fields = ("id", "email")
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -44,7 +57,19 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(**validated_data)
 
 
-class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
-    def validate(self, attrs: dict[str, Any]) -> dict[str, str]:
-        attrs["email"] = User.objects.normalize_email(attrs["email"])
-        return super().validate(attrs)
+class LoginSerializer(serializers.Serializer):
+    email = serializers.CharField()
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        email = User.objects.normalize_email(attrs["email"])
+
+        user = authenticate(email=email, password=attrs["password"])
+        if user is None:
+            raise serializers.ValidationError(INVALID_LOGIN_MESSAGE)
+
+        attrs["user"] = user
+        return attrs

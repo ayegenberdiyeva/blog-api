@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/blog/v1/posts?page=2"
+method: GET
+queryParams:
+  page: "2"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => pm.response.to.have.status(200));
+      pm.test("Second page",()=>{const b=pm.response.json();pm.expect(b.previous).to.be.a("string");pm.expect(b.results.length).above(0);});
+    language: text/javascript
+order: 17000

@@ -17,6 +17,7 @@ BLOG_ALLOWED_HOSTS = config(
     "BLOG_ALLOWED_HOSTS", default="localhost,127.0.0.1,[::1]", cast=Csv()
 )
 BLOG_CSRF_TRUSTED_ORIGINS = config("BLOG_CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+BLOG_REDIS_URL = config("BLOG_REDIS_URL", default="redis://localhost:6379/0")
 
 
 def get_settings_module() -> str:

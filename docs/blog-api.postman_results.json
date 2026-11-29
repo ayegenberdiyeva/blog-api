@@ -1,0 +1,1249 @@
+{
+  "runner": "Postman CLI 1.80.0, executed in the Postman desktop terminal",
+  "collection": "blog-api.postman_collection.json",
+  "meta": {
+    "collectionName": "Blog API \u2014 Homework 4",
+    "started": 1795973507046,
+    "completed": 1795973508972,
+    "duration": 1926
+  },
+  "summary": {
+    "iterations": {
+      "executed": 1,
+      "errors": 0
+    },
+    "executedRequests": {
+      "executed": 63,
+      "errors": 0
+    },
+    "prerequestScripts": {
+      "executed": 1,
+      "errors": 0
+    },
+    "postresponseScripts": {
+      "executed": 126,
+      "errors": 0
+    },
+    "tests": {
+      "executed": 157,
+      "failed": 0,
+      "passed": 157,
+      "skipped": 0
+    },
+    "timeStats": {
+      "responseAverage": 17.682539682539687,
+      "responseMin": 1,
+      "responseMax": 156,
+      "responseStandardDeviation": 33.33182158325506
+    }
+  },
+  "requests": [
+    {
+      "name": "01 Register owner",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 156,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Profile only; lowercase email",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "02 Duplicate email ignores case",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        },
+        {
+          "name": "Email validation",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "03 Weak password rejected",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        },
+        {
+          "name": "Password validation",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "04 Register second user",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 88,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "05 Login owner with uppercase email",
+      "method": "POST",
+      "status_code": 200,
+      "response_ms": 93,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Tokens in headers only",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "06 Profile requires a token",
+      "method": "GET",
+      "status_code": 401,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 401",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "07 Get profile",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Current user",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "08 Update names; ignore email and staff",
+      "method": "PATCH",
+      "status_code": 200,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Only names change",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "09 Profile rejects blank names",
+      "method": "PATCH",
+      "status_code": 400,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "10 List categories",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 51,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Sorted taxonomy objects",
+          "status": "passed"
+        },
+        {
+          "name": "Demo fixture present",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "11 Repeat categories list from cache",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Array response",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "12 List tags",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Sorted taxonomy objects",
+          "status": "passed"
+        },
+        {
+          "name": "Demo fixture present",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "13 Repeat tags list from cache",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Array response",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "14 Categories are list only",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "15 Taxonomy writes unavailable",
+      "method": "POST",
+      "status_code": 405,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 405",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "16 Published list nested and paginated",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 9,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Page of 10 with nested data",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "17 Second page",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 8,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Second page",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "18 Category slug filter",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Only matching category",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "19 Missing category gives empty page",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Empty page",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "20 Malformed post ID",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "21 Oversized post ID",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "22 Unknown post ID",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "23 Create own draft; ignore spoofed author and slug",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 10,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Nested detail and forced author",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "24 Duplicate title gets unique slug",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 9,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Suffix -2",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "25 Author reads draft",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 6,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "26 Anonymous cannot see draft",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "27 Author cannot GET draft comments",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "28 Author cannot POST draft comments",
+      "method": "POST",
+      "status_code": 404,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "29 Update draft title keeps slug",
+      "method": "PATCH",
+      "status_code": 200,
+      "response_ms": 10,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Stable slug",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "30 Create Public post",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 9,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Uncategorized",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "31 Create Staff delete post",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 9,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Uncategorized",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "32 Anonymous reads published detail",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Detail body",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "33 Login second user",
+      "method": "POST",
+      "status_code": 200,
+      "response_ms": 102,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Tokens in headers only",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "34 Other user GET draft is hidden",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "35 Other user PATCH draft is hidden",
+      "method": "PATCH",
+      "status_code": 404,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "36 Other user DELETE draft is hidden",
+      "method": "DELETE",
+      "status_code": 404,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "37 Other user cannot PATCH published post",
+      "method": "PATCH",
+      "status_code": 403,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 403",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "38 Other user cannot DELETE published post",
+      "method": "DELETE",
+      "status_code": 403,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 403",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "39 Comment by another user queues email",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 37,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        },
+        {
+          "name": "Nested comment",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "40 Own comment skips email",
+      "method": "POST",
+      "status_code": 201,
+      "response_ms": 6,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 201",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "41 Comments oldest first",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Two comments in order",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "42 Detail comment count updated",
+      "method": "GET",
+      "status_code": 200,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Two comments",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "43 Reject empty title",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "44 Reject missing category",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "45 Reject missing tag",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "46 Reject invalid status",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "47 Reject blank comment",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "48 Anonymous cannot create post",
+      "method": "POST",
+      "status_code": 401,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 401",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "49 Anonymous cannot comment",
+      "method": "POST",
+      "status_code": 401,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 401",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "50 Bad bearer token",
+      "method": "GET",
+      "status_code": 401,
+      "response_ms": 1,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 401",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "51 Inactive user generic rejection",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 99,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        },
+        {
+          "name": "Generic login failure",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "52 Wrong password generic rejection",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 88,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        },
+        {
+          "name": "Generic failure",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "53 Unknown email generic rejection",
+      "method": "POST",
+      "status_code": 400,
+      "response_ms": 89,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 400",
+          "status": "passed"
+        },
+        {
+          "name": "Generic failure",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "54 Refresh token in header",
+      "method": "POST",
+      "status_code": 200,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Access header; empty body",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "55 Invalid refresh token",
+      "method": "POST",
+      "status_code": 401,
+      "response_ms": 1,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 401",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "56 Login staff fixture",
+      "method": "POST",
+      "status_code": 200,
+      "response_ms": 89,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 200",
+          "status": "passed"
+        },
+        {
+          "name": "Tokens in headers only",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "57 Staff cannot read another draft",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 4,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "58 Staff cannot edit another published post",
+      "method": "PATCH",
+      "status_code": 403,
+      "response_ms": 3,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 403",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "59 Staff deletes another published post",
+      "method": "DELETE",
+      "status_code": 204,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 204",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "60 Owner deletes post_id",
+      "method": "DELETE",
+      "status_code": 204,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 204",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "61 Owner deletes draft_id",
+      "method": "DELETE",
+      "status_code": 204,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 204",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "62 Owner deletes duplicate_id",
+      "method": "DELETE",
+      "status_code": 204,
+      "response_ms": 5,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 204",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "63 Deleted post is gone",
+      "method": "GET",
+      "status_code": 404,
+      "response_ms": 2,
+      "assertions": [
+        {
+          "name": "No server error",
+          "status": "passed"
+        },
+        {
+          "name": "HTTP 404",
+          "status": "passed"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "celery_verified": "Worker processed the other-user comment notification and printed one email using the console backend.",
+  "redaction": "Request/response headers, bodies, auth, tokens and variable values are deliberately excluded.",
+  "live_redis_checks": {
+    "categories": {
+      "cold_cache_sql_queries": 1,
+      "warm_cache_sql_queries": 0
+    },
+    "tags": {
+      "cold_cache_sql_queries": 1,
+      "warm_cache_sql_queries": 0
+    }
+  }
+}

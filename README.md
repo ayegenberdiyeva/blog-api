@@ -152,3 +152,94 @@ Read examples 1–39 and 48–50 use one SQL query. Feed example 45 uses one joi
 query; examples 46–47 use at most two with prefetching. No raw SQL is used.
 Tests verify result semantics, SQL budgets, repeat-safe writes, date ordering,
 empty databases, pagination/feed limits and the command's mutation opt-in.
+
+## Homework 4 — REST API
+
+All API URLs have no trailing slash. Send access tokens as
+`Authorization: Bearer <access token>`. Access tokens last 15 minutes and refresh
+tokens last one day. Login returns user data in the JSON body and tokens in
+`X-Access-Token` / `X-Refresh-Token` response headers. Refresh accepts a JSON
+`refresh` value, returns `{}`, and sets the new `X-Access-Token` header.
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | `/api/auths/v1/users/register` | Public |
+| POST | `/api/auths/v1/users/login` | Public |
+| POST | `/api/auths/v1/token/refresh` | Public |
+| GET, PATCH | `/api/auths/v1/users/me` | Authenticated; PATCH names only |
+| GET | `/api/blog/v1/categories` | Public, cached for 10 minutes |
+| GET | `/api/blog/v1/tags` | Public, cached for 10 minutes |
+| GET | `/api/blog/v1/posts` | Published only; 10 per page; `page` and `category` slug filters |
+| POST | `/api/blog/v1/posts` | Authenticated |
+| GET | `/api/blog/v1/posts/<id>` | Public for published posts; draft author only |
+| PATCH | `/api/blog/v1/posts/<id>` | Author only |
+| DELETE | `/api/blog/v1/posts/<id>` | Author or staff; other users' drafts remain hidden |
+| GET, POST | `/api/blog/v1/posts/<id>/comments` | Published posts only; POST requires authentication |
+
+### Redis and Celery
+
+Install `requirements/dev.txt`. Set `BLOG_REDIS_URL=redis://localhost:6379/0`
+in `settings/.env`. Start Redis on macOS:
+
+```bash
+brew services start redis
+redis-cli ping
+```
+
+Or with Docker: `docker run -d --name blog-redis -p 6379:6379 redis:7`.
+Then run these in separate terminals with `.venv` activated:
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+```bash
+celery -A settings worker --loglevel=info
+```
+
+On macOS, `--pool=solo` is also supported for the worker. New comments enqueue
+`send_new_comment_email` with the comment ID. The worker prints an email to the
+post author using the local console email backend; own-post comments skip email.
+No SMTP credentials or real email service are configured. Restart the worker
+after changing task code.
+
+### Postman collection and verified results
+
+The portable Collection v2.1 file is
+[blog-api.postman_collection.json](docs/blog-api.postman_collection.json).
+The token-free execution summary is
+[blog-api.postman_results.json](docs/blog-api.postman_results.json).
+
+Before running the entire collection, prepare its local demo fixtures:
+
+```bash
+python manage.py prepare_postman
+```
+
+This creates two fake fixture accounts (staff and inactive), a category/tag and
+12 published fixture posts. Existing content is preserved. The command refuses
+production settings. Fixture passwords use the same demo `SEED_PASSWORD` as the
+seed command. Each collection run registers two fresh regular accounts and
+cleans up only the posts it created. These demo accounts remain available locally.
+
+Import the JSON into Postman, then run all requests in their numbered order.
+`base_url` defaults to `http://127.0.0.1:8000`; no environment or API key is needed.
+Scripts capture tokens automatically during execution. The portable JSON contains
+no saved tokens. Public requests explicitly use no authentication.
+
+The collection was executed using the Postman CLI inside Postman's desktop
+terminal: **63 requests and 157 assertions passed, zero failures**. It verifies
+all endpoints, case-insensitive login/duplicates, password validation, profile
+updates, nested responses, pagination, filters, slug collisions, draft privacy,
+author/staff permissions, comments, token refresh and invalid input. A live Redis
+server and Celery worker were running; the worker printed the expected email.
+The desktop runner did not load the collection, so its built-in CLI was used:
+
+```bash
+postman collection run docs/blog-api.postman_collection.json
+```
+
+Postman's native Git view also stores the imported collection in `postman/`.
+The `docs/` JSON is the portable submission file. Do not export runtime token
+values or commit an unredacted CLI report.
