@@ -111,7 +111,7 @@ class UnfoldAdminTests(TestCase):
             reverse("admin:index"),
             reverse("admin:auths_user_add"),
             reverse("admin:auths_user_change", args=[self.root.pk]),
-            reverse("admin:auths_user_password_change", args=[self.root.pk]),
+            reverse("admin:auth_user_password_change", args=[self.root.pk]),
             reverse("admin:blog_post_add"),
             reverse("admin:blog_post_change", args=[post.pk]),
         ]
@@ -174,3 +174,23 @@ class UnfoldAdminTests(TestCase):
         post.refresh_from_db()
         self.assertEqual(post.status, Post.Status.DRAFT)
         self.assertIn("save_and_publish", model_admin.actions_submit_line)
+
+    def test_publication_endpoints_confirm_then_mutate(self) -> None:
+        post = Post.objects.first()
+        toggle = reverse("admin:blog_post_toggle_publication", args=[post.pk])
+        original = post.status
+        self.assertEqual(self.client.get(toggle).status_code, 200)
+        post.refresh_from_db()
+        self.assertEqual(post.status, original)
+        self.assertEqual(self.client.post(toggle).status_code, 302)
+        post.refresh_from_db()
+        self.assertNotEqual(post.status, original)
+        publish_all = reverse("admin:blog_post_publish_all_drafts")
+        self.assertEqual(self.client.get(publish_all).status_code, 200)
+        self.assertEqual(self.client.post(publish_all).status_code, 302)
+        self.assertFalse(Post.objects.filter(status=Post.Status.DRAFT).exists())
+        comments = reverse("admin:blog_post_open_comments", args=[post.pk])
+        self.assertRedirects(
+            self.client.get(comments),
+            f"{reverse('admin:blog_comment_changelist')}?post__id__exact={post.pk}",
+        )
